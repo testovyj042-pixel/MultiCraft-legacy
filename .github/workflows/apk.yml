@@ -1,0 +1,35 @@
+name: Legacy APK
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+    - name: Tools
+      run: sudo apt-get update && sudo apt-get install -y gettext zip
+    - name: Game files
+      run: |
+        git clone --depth 1 https://github.com/MultiCraft/MultiCraft_game games/default
+        rm -rf games/default/.git
+        ls games/default
+    - name: Deps
+      run: cd build/android && bash ./gradlew :native:getDeps
+    - name: Assets
+      run: cd build/android && bash Start.sh
+    - name: Build
+      run: cd build/android && bash ./gradlew assembleRelease
+    - name: Sign
+      run: |
+        keytool -genkeypair -keystore my.jks -storepass android -keypass android -alias my -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=My"
+        SIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+        APK=$(ls build/android/app/build/outputs/apk/release/*arm64-v8a*.apk)
+        $SIGNER sign --ks my.jks --ks-pass pass:android --out MultiCraft-legacy.apk "$APK"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: MultiCraft-legacy-APK
+        path: MultiCraft-legacy.apk
