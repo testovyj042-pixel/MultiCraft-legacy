@@ -12,6 +12,10 @@ jobs:
         java-version: '17'
     - name: Tools
       run: sudo apt-get update && sudo apt-get install -y gettext zip
+    - name: Fix Gradle JVM options
+      run: |
+        find build/android -name gradle.properties -exec sed -i 's/-XX:MaxPermSize=[^ ]*//g' {} +
+        grep -rn "jvmargs" build/android --include=gradle.properties || true
     - name: Deps
       run: cd build/android && bash ./gradlew :native:getDeps
     - name: Assets
