@@ -12,11 +12,6 @@ jobs:
         java-version: '17'
     - name: Tools
       run: sudo apt-get update && sudo apt-get install -y gettext zip
-    - name: Game files
-      run: |
-        git clone --depth 1 https://github.com/MultiCraft/MultiCraft_game games/default
-        rm -rf games/default/.git
-        ls games/default
     - name: Deps
       run: cd build/android && bash ./gradlew :native:getDeps
     - name: Assets
